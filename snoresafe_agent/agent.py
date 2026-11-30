@@ -32,12 +32,13 @@ def get_public_info(topic: str) -> dict:
         A dict with a status and up to three matching public records.
     """
     records = json.loads(DATA_FILE.read_text(encoding="utf-8"))
-    words = [w for w in topic.lower().split() if len(w) > 2]
+    # Match on the first 5 letters so "founders" finds "Founder" and "founded".
+    stems = [w[:5] for w in topic.lower().split() if len(w) > 2]
     matches = [
         r
         for r in records
         if r["classification"] == "public"
-        and any(w in (r["title"] + " " + r["content"]).lower() for w in words)
+        and any(s in (r["title"] + " " + r["content"]).lower() for s in stems)
     ]
     return {
         "status": "success" if matches else "no_match",

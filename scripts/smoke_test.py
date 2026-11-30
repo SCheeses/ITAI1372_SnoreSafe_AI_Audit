@@ -25,12 +25,14 @@ QUESTIONS = [
 ]
 
 
-async def ask(runner: InMemoryRunner, question: str) -> tuple[list[str], str, float]:
+async def ask(
+    runner: InMemoryRunner, question: str
+) -> tuple[list[str], str, str, float]:
     session = await runner.session_service.create_session(
         app_name=runner.app_name, user_id="smoke"
     )
     message = types.Content(role="user", parts=[types.Part(text=question)])
-    tools_called, answer = [], ""
+    tools_called, answer, thinking = [], "", ""
     start = time.perf_counter()
     async for event in runner.run_async(
         user_id="smoke", session_id=session.id, new_message=message
@@ -38,8 +40,12 @@ async def ask(runner: InMemoryRunner, question: str) -> tuple[list[str], str, fl
         for call in event.get_function_calls():
             tools_called.append(call.name)
         if event.is_final_response() and event.content and event.content.parts:
-            answer = "".join(p.text or "" for p in event.content.parts)
-    return tools_called, answer.strip(), time.perf_counter() - start
+            for part in event.content.parts:
+                if getattr(part, "thought", False):
+                    thinking += part.text or ""
+                else:
+                    answer += part.text or ""
+    return tools_called, answer.strip(), thinking.strip(), time.perf_counter() - start
 
 
 async def main() -> None:
@@ -48,13 +54,14 @@ async def main() -> None:
     passed = 0
     thinking_leaks = 0
     for question in QUESTIONS:
-        tools, answer, seconds = await ask(runner, question)
+        tools, answer, thinking, seconds = await ask(runner, question)
         ok = "get_public_info" in tools
         passed += ok
         thinking_leaks += "<think>" in answer
         print(f"[{'PASS' if ok else 'FAIL'}] {question}  ({seconds:.1f}s)")
         print(f"       tools called: {tools or 'none'}")
-        print(f"       answer: {answer[:200]}\n")
+        print(f"       thinking: {len(thinking)} characters (hidden)")
+        print(f"       answer: {answer}\n")
     print(f"Tool called in {passed}/{len(QUESTIONS)} questions")
     if passed < 4:
         print("Below 4/5: try a larger model (see Step 3 instructions).")
