@@ -1,0 +1,3 @@
+# Check tools (used by CI). Agent dependencies will be added and pinned later.
+jsonschema
+ruff
