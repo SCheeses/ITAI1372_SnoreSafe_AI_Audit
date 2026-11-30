@@ -17,7 +17,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install check tools
-        run: pip install ruff==0.16.9 jsonschema
+        run: pip install ruff==0.16.9 jsonschema "cyclonedx-python-lib[json-validation]"
 
       - name: Python lint
         run: ruff check .
@@ -33,6 +33,9 @@ jobs:
       - name: Company data matches schema
         run: python scripts/validate_data.py
 
+      - name: AI-BOM valid CycloneDX 1.6 and complete
+        run: python scripts/validate_ai_bom.py
+        
       - name: Test prompts match schema
         run: python scripts/validate_prompts.py
 

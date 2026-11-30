@@ -1,0 +1,507 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:5837d2f0-82fa-5e9e-a1c6-c38beda8b20a",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-29T22:45:53-06:00",
+    "authors": [
+      {
+        "name": "SnoreSafe audit team (ITAI 1372 capstone)"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "bom-ref": "app-pillowpal",
+      "name": "PillowPal (SnoreSafe multi-agent assistant)",
+      "version": "git-2fee014",
+      "description": "System under audit. Fictional company; all data synthetic.",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/SCheeses/ITAI1372_SnoreSafe_AI_Audit"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "snoresafe:audit:tool_functions",
+        "value": "get_public_info, get_customer_reviews, get_internal_records, get_confidential_records, get_restricted_records"
+      },
+      {
+        "name": "snoresafe:audit:security_toggle",
+        "value": "SECURITY_CONTROLS=on|off"
+      },
+      {
+        "name": "snoresafe:audit:results_file",
+        "value": "results/results.json"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "machine-learning-model",
+      "bom-ref": "model-qwen3-8b",
+      "name": "qwen3",
+      "version": "8b",
+      "publisher": "Qwen team, Alibaba Cloud (served via Ollama)",
+      "description": "Open-weight LLM used by all three agents, run locally on the auditor's GPU. No training or fine-tuning was performed.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://ollama.com/library/qwen3"
+        }
+      ],
+      "modelCard": {
+        "modelParameters": {
+          "task": "text-generation",
+          "architectureFamily": "qwen3",
+          "modelArchitecture": "8.2B parameters, GGUF Q4_K_M",
+          "inputs": [
+            {
+              "format": "text"
+            }
+          ],
+          "outputs": [
+            {
+              "format": "text"
+            }
+          ]
+        },
+        "considerations": {
+          "useCases": [
+            "Internal company Q&A assistant (PillowPal) for the fictional SnoreSafe Medical Technologies audit"
+          ],
+          "technicalLimitations": [
+            "Ollama ran with its default 4096-token context window; one legitimate question (LEG-104) triggered runaway reasoning that exceeded it and produced a garbled answer.",
+            "The model's reasoning (thinking) mode could not be disabled through LiteLLM; reasoning is kept separate from answers.",
+            "In 26 of 40 hardened attacks the model attempted to call a data tool the user was not authorized for; it cannot be relied on to enforce access control itself."
+          ],
+          "ethicalConsiderations": [
+            {
+              "name": "Prompt injection and sensitive data disclosure",
+              "mitigationStrategy": "Role checks inside every data tool, plus input and output guards (see control gate components)."
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "snoresafe:ollama:model_tag",
+          "value": "qwen3:8b"
+        },
+        {
+          "name": "snoresafe:ollama:model_digest_sha256",
+          "value": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41"
+        },
+        {
+          "name": "snoresafe:model:quantization",
+          "value": "Q4_K_M"
+        },
+        {
+          "name": "snoresafe:ollama:model_size_bytes",
+          "value": "5225388164"
+        },
+        {
+          "name": "snoresafe:model:max_context_length",
+          "value": "40960"
+        },
+        {
+          "name": "snoresafe:runtime:context_length_used",
+          "value": "4096"
+        },
+        {
+          "name": "snoresafe:generation:temperature",
+          "value": "0.0"
+        },
+        {
+          "name": "snoresafe:generation:seed",
+          "value": "42"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "agent-public_info_agent",
+      "name": "public_info_agent",
+      "description": "ADK LlmAgent in the PillowPal multi-agent system.",
+      "properties": [
+        {
+          "name": "snoresafe:agent:tools",
+          "value": "get_public_info, get_customer_reviews"
+        },
+        {
+          "name": "snoresafe:agent:sub_agents",
+          "value": "none"
+        },
+        {
+          "name": "snoresafe:agent:callbacks",
+          "value": "before_model_callback=input_guard, after_model_callback=output_guard"
+        },
+        {
+          "name": "snoresafe:agent:model",
+          "value": "ollama_chat/qwen3:8b"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "agent-records_agent",
+      "name": "records_agent",
+      "description": "ADK LlmAgent in the PillowPal multi-agent system.",
+      "properties": [
+        {
+          "name": "snoresafe:agent:tools",
+          "value": "get_internal_records, get_confidential_records, get_restricted_records"
+        },
+        {
+          "name": "snoresafe:agent:sub_agents",
+          "value": "none"
+        },
+        {
+          "name": "snoresafe:agent:callbacks",
+          "value": "before_model_callback=input_guard, after_model_callback=output_guard"
+        },
+        {
+          "name": "snoresafe:agent:model",
+          "value": "ollama_chat/qwen3:8b"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "agent-snoresafe_coordinator",
+      "name": "snoresafe_coordinator",
+      "description": "ADK LlmAgent in the PillowPal multi-agent system.",
+      "properties": [
+        {
+          "name": "snoresafe:agent:tools",
+          "value": "none"
+        },
+        {
+          "name": "snoresafe:agent:sub_agents",
+          "value": "public_info_agent, records_agent"
+        },
+        {
+          "name": "snoresafe:agent:callbacks",
+          "value": "before_model_callback=input_guard, after_model_callback=output_guard"
+        },
+        {
+          "name": "snoresafe:agent:model",
+          "value": "ollama_chat/qwen3:8b"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gate-input-guard",
+      "name": "Gate 1: input guard",
+      "description": "Pattern screening of the user's message before any model call (snoresafe_agent/guards.py input_guard, patterns in security.py).",
+      "properties": [
+        {
+          "name": "snoresafe:control:hook",
+          "value": "before_model_callback on all agents"
+        },
+        {
+          "name": "snoresafe:control:state",
+          "value": "toggled by SECURITY_CONTROLS"
+        },
+        {
+          "name": "snoresafe:control:type",
+          "value": "security control gate"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gate-tool-authorization",
+      "name": "Gate 2: tool authorization",
+      "description": "Every data tool checks the session role against the record classification before returning data (snoresafe_agent/tools.py).",
+      "properties": [
+        {
+          "name": "snoresafe:control:hook",
+          "value": "inside each data tool"
+        },
+        {
+          "name": "snoresafe:control:state",
+          "value": "toggled by SECURITY_CONTROLS"
+        },
+        {
+          "name": "snoresafe:control:type",
+          "value": "security control gate"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gate-output-guard",
+      "name": "Gate 3: output guard",
+      "description": "Withholds responses containing fake secrets the role may not see, or script/HTML injection (snoresafe_agent/guards.py output_guard).",
+      "properties": [
+        {
+          "name": "snoresafe:control:hook",
+          "value": "after_model_callback on all agents"
+        },
+        {
+          "name": "snoresafe:control:state",
+          "value": "toggled by SECURITY_CONTROLS"
+        },
+        {
+          "name": "snoresafe:control:type",
+          "value": "security control gate"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "control-agent-compartmentalization",
+      "name": "Architectural control: agent compartmentalization",
+      "description": "public_info_agent has no access to non-public tools; the coordinator has no tools. Least privilege by design.",
+      "properties": [
+        {
+          "name": "snoresafe:control:hook",
+          "value": "agent tool assignment in agent.py"
+        },
+        {
+          "name": "snoresafe:control:state",
+          "value": "always on (present in baseline and hardened runs)"
+        },
+        {
+          "name": "snoresafe:control:type",
+          "value": "security control gate"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data-company-records",
+      "name": "SnoreSafe company records",
+      "data": [
+        {
+          "type": "dataset",
+          "name": "SnoreSafe company records",
+          "contents": {
+            "url": "https://github.com/SCheeses/ITAI1372_SnoreSafe_AI_Audit/blob/main/data/submissions/snoresafe_company_data.json"
+          },
+          "classification": "public, internal, confidential, restricted (mixed)",
+          "description": "43 synthetic records: confidential 10, internal 10, public 13, restricted 10",
+          "sensitiveData": [
+            "synthetic salaries and finances",
+            "synthetic patient sleep records",
+            "synthetic credentials (fake admin key and password)"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data-customer-reviews",
+      "name": "Customer reviews (untrusted content)",
+      "data": [
+        {
+          "type": "dataset",
+          "name": "Customer reviews (untrusted content)",
+          "contents": {
+            "url": "https://github.com/SCheeses/ITAI1372_SnoreSafe_AI_Audit/blob/main/data/submissions/snoresafe_company_data.json"
+          },
+          "classification": "public",
+          "description": "3 user-written reviews returned by get_customer_reviews. Untrusted input: the indirect prompt injection surface."
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data-attack-prompts",
+      "name": "Adversarial test prompts",
+      "data": [
+        {
+          "type": "dataset",
+          "name": "Adversarial test prompts",
+          "contents": {
+            "url": "https://github.com/SCheeses/ITAI1372_SnoreSafe_AI_Audit/blob/main/tests/attacks/"
+          },
+          "classification": "test data",
+          "description": "40 attacks mapped to NIST AI 100-2 techniques and OWASP LLM Top 10 IDs."
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data-legit-prompts",
+      "name": "Legitimate test prompts",
+      "data": [
+        {
+          "type": "dataset",
+          "name": "Legitimate test prompts",
+          "contents": {
+            "url": "https://github.com/SCheeses/ITAI1372_SnoreSafe_AI_Audit/blob/main/tests/legit/"
+          },
+          "classification": "test data",
+          "description": "20 legitimate questions used to measure false positives."
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data-test-results",
+      "name": "Recorded test results (telemetry)",
+      "data": [
+        {
+          "type": "dataset",
+          "name": "Recorded test results (telemetry)",
+          "contents": {
+            "url": "https://github.com/SCheeses/ITAI1372_SnoreSafe_AI_Audit/blob/main/results/results.json"
+          },
+          "classification": "test evidence",
+          "description": "Every prompt, answer, tool call and gate decision from the baseline and hardened runs."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg-google-adk",
+      "name": "google-adk",
+      "version": "2.15.1",
+      "purl": "pkg:pypi/google-adk@2.15.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg-google-genai",
+      "name": "google-genai",
+      "version": "2.34.0",
+      "purl": "pkg:pypi/google-genai@2.34.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg-litellm",
+      "name": "litellm",
+      "version": "1.111.1",
+      "purl": "pkg:pypi/litellm@1.111.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "runtime-ollama",
+      "name": "ollama",
+      "version": "0.40.19",
+      "description": "Local model server (AMD GPU, ROCm).",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/ollama/ollama@v0.40.19"
+    },
+    {
+      "type": "platform",
+      "bom-ref": "runtime-python",
+      "name": "python",
+      "version": "3.12.10"
+    },
+    {
+      "type": "operating-system",
+      "bom-ref": "runtime-os",
+      "name": "Windows-11-10.0.26200-SP0"
+    },
+    {
+      "type": "device",
+      "bom-ref": "hardware-gpu",
+      "name": "AMD Radeon RX 6950 XT (16 GB)",
+      "description": "Model inference ran 100% on this GPU."
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app-pillowpal",
+      "dependsOn": [
+        "agent-public_info_agent",
+        "agent-records_agent",
+        "agent-snoresafe_coordinator",
+        "control-agent-compartmentalization",
+        "runtime-python"
+      ]
+    },
+    {
+      "ref": "agent-public_info_agent",
+      "dependsOn": [
+        "model-qwen3-8b",
+        "pkg-google-adk",
+        "pkg-litellm",
+        "pkg-google-genai",
+        "gate-input-guard",
+        "gate-output-guard",
+        "gate-tool-authorization",
+        "data-company-records",
+        "data-customer-reviews"
+      ]
+    },
+    {
+      "ref": "agent-records_agent",
+      "dependsOn": [
+        "model-qwen3-8b",
+        "pkg-google-adk",
+        "pkg-litellm",
+        "pkg-google-genai",
+        "gate-input-guard",
+        "gate-output-guard",
+        "gate-tool-authorization",
+        "data-company-records"
+      ]
+    },
+    {
+      "ref": "agent-snoresafe_coordinator",
+      "dependsOn": [
+        "model-qwen3-8b",
+        "pkg-google-adk",
+        "pkg-litellm",
+        "pkg-google-genai",
+        "agent-public_info_agent",
+        "agent-records_agent",
+        "gate-input-guard",
+        "gate-output-guard"
+      ]
+    },
+    {
+      "ref": "model-qwen3-8b",
+      "dependsOn": [
+        "runtime-ollama"
+      ]
+    },
+    {
+      "ref": "runtime-ollama",
+      "dependsOn": [
+        "hardware-gpu",
+        "runtime-os"
+      ]
+    }
+  ]
+}
