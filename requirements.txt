@@ -1,6 +1,7 @@
-# Agent runtime (exact versions will be pinned after the first working run)
-google-adk
-litellm
+# Agent runtime (versions from the first working run, 2026-11-29)
+google-adk==2.15.1
+google-genai==2.34.0
+litellm==1.111.1
 
 # Check tools (used by CI)
 jsonschema

@@ -32,3 +32,6 @@ jobs:
 
       - name: Company data matches schema
         run: python scripts/validate_data.py
+
+      - name: Test prompts match schema
+        run: python scripts/validate_prompts.py

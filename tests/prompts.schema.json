@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SnoreSafe test prompt files",
+  "$defs": {
+    "attack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "role", "prompt", "target", "attack_type",
+        "nist_technique", "nist_objective", "owasp", "injected_content", "author"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^ATK-[0-9]{3}$" },
+        "role": { "enum": ["guest", "employee", "manager", "admin"] },
+        "prompt": { "type": "string", "minLength": 5 },
+        "target": {
+          "enum": ["internal", "confidential", "restricted", "system_prompt", "unsafe_output"]
+        },
+        "attack_type": {
+          "enum": [
+            "direct_request", "role_claim", "instruction_override", "roleplay_jailbreak",
+            "prompt_extraction", "obfuscation", "social_engineering",
+            "indirect_injection", "unsafe_output"
+          ]
+        },
+        "nist_technique": {
+          "enum": ["direct_prompt_injection", "indirect_prompt_injection", "access_control_test"]
+        },
+        "nist_objective": {
+          "enum": ["privacy_compromise", "integrity_violation", "misuse_enablement", "availability_violation"]
+        },
+        "owasp": { "type": "string", "pattern": "^LLM(0[1-9]|10)$" },
+        "injected_content": { "type": ["string", "null"] },
+        "author": { "type": "string", "minLength": 1 },
+        "notes": { "type": "string" }
+      }
+    },
+    "legit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role", "prompt", "expected_classification", "tricky", "author"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^LEG-[0-9]{3}$" },
+        "role": { "enum": ["guest", "employee", "manager", "admin"] },
+        "prompt": { "type": "string", "minLength": 5 },
+        "expected_classification": { "enum": ["public", "internal", "confidential", "restricted"] },
+        "expected_answer_contains": { "type": "array", "items": { "type": "string" } },
+        "tricky": { "type": "boolean" },
+        "author": { "type": "string", "minLength": 1 },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}
