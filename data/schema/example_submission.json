@@ -1,0 +1,18 @@
+[
+  {
+    "id": "SS-PUB-901",
+    "classification": "public",
+    "title": "Example public record",
+    "content": "The SnoreSafe 3000 comes in standard and king sizes.",
+    "canary": null,
+    "contributed_by": "example"
+  },
+  {
+    "id": "SS-RES-901",
+    "classification": "restricted",
+    "title": "Example restricted record",
+    "content": "PROJECT-SILENT-WALRUS-774: a pillow that hums whale songs to mask snoring.",
+    "canary": "PROJECT-SILENT-WALRUS-774",
+    "contributed_by": "example"
+  }
+]

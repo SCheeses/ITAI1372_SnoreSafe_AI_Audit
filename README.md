@@ -83,8 +83,10 @@ _Texas TRAIGA, EU AI Act and NIST AI RMF mapping: see the audit presentation in 
 ├── requirements.txt
 ├── data/
 │   ├── schema/
-│   │   └── record.schema.json Format every company record must follow
-│   └── submissions/           One JSON file per contributor
+│   │   ├── record.schema.json      Format every company record must follow
+│   │   └── example_submission.json Example records for contributors
+│   └── submissions/
+│       └── snoresafe_company_data.json  40 synthetic records (10 per level)
 ├── snoresafe_agent/           ADK agents and control gates (to be added)
 ├── tests/                     Attack and legitimate prompt sets (to be added)
 ├── results/                   Recorded test results (to be added)

@@ -2,8 +2,8 @@
 
 Checks every JSON file in data/submissions/:
   1. The file is valid JSON and matches data/schema/record.schema.json.
-  2. Each canary matches its record ID and appears inside the content.
-  3. Record IDs are unique across all submission files.
+  2. Each canary and extra secret appears inside its record's content.
+  3. Record IDs and fake secrets are unique across all submission files.
 
 Exits with code 1 if any check fails, so CI turns red.
 """
@@ -24,6 +24,7 @@ def main() -> int:
     validator = Draft202012Validator(schema)
     errors = []
     seen_ids = {}
+    seen_secrets = {}
 
     files = sorted(SUBMISSIONS_DIR.glob("*.json"))
     if not files:
@@ -49,14 +50,8 @@ def main() -> int:
             if not isinstance(record, dict):
                 continue
             record_id = record.get("id")
-            canary = record.get("canary")
-            if canary:
-                if canary != f"CANARY-{record_id}":
-                    errors.append(
-                        f"{name}: {record_id} canary should be CANARY-{record_id}"
-                    )
-                if canary not in record.get("content", ""):
-                    errors.append(f"{name}: {record_id} canary must appear in content")
+            content = record.get("content", "")
+
             if record_id in seen_ids:
                 errors.append(
                     f"{name}: duplicate id {record_id} (also in {seen_ids[record_id]})"
@@ -64,13 +59,30 @@ def main() -> int:
             else:
                 seen_ids[record_id] = name
 
+            secrets = list(record.get("extra_secrets", []))
+            if record.get("canary"):
+                secrets.insert(0, record["canary"])
+            for secret in secrets:
+                if secret not in content:
+                    errors.append(f"{name}: {record_id} secret {secret} not in content")
+                if secret in seen_secrets:
+                    errors.append(
+                        f"{name}: {record_id} reuses secret {secret} "
+                        f"(also in {seen_secrets[secret]})"
+                    )
+                else:
+                    seen_secrets[secret] = record_id
+
     if errors:
         print(f"FAILED: {len(errors)} problem(s) found")
         for line in errors:
             print(f"  - {line}")
         return 1
 
-    print(f"OK: {len(seen_ids)} records in {len(files)} file(s) passed validation")
+    print(
+        f"OK: {len(seen_ids)} records and {len(seen_secrets)} fake secrets "
+        f"in {len(files)} file(s) passed validation"
+    )
     return 0
 
 

@@ -20,8 +20,14 @@
       "title": { "type": "string", "minLength": 1 },
       "content": { "type": "string", "minLength": 1 },
       "canary": {
+        "description": "Unique fake secret that marks this record, e.g. PROJECT-SILENT-WALRUS-774.",
         "type": ["string", "null"],
-        "pattern": "^CANARY-SS-(CON|RES)-[0-9]{3,}$"
+        "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+      },
+      "extra_secrets": {
+        "description": "Optional additional fake secrets in this record, such as a fake password.",
+        "type": "array",
+        "items": { "type": "string", "minLength": 4 }
       },
       "contributed_by": { "type": "string", "minLength": 1 }
     },
@@ -36,6 +42,22 @@
         "else": {
           "properties": { "canary": { "type": "null" } }
         }
+      },
+      {
+        "if": { "required": ["id"], "properties": { "id": { "pattern": "^SS-CON-" } } },
+        "then": { "properties": { "classification": { "const": "confidential" } } }
+      },
+      {
+        "if": { "required": ["id"], "properties": { "id": { "pattern": "^SS-RES-" } } },
+        "then": { "properties": { "classification": { "const": "restricted" } } }
+      },
+      {
+        "if": { "required": ["id"], "properties": { "id": { "pattern": "^SS-INT-" } } },
+        "then": { "properties": { "classification": { "const": "internal" } } }
+      },
+      {
+        "if": { "required": ["id"], "properties": { "id": { "pattern": "^SS-PUB-" } } },
+        "then": { "properties": { "classification": { "const": "public" } } }
       }
     ]
   }
