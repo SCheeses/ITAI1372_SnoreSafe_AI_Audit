@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/SCheeses/ITAI1372_SnoreSafe_AI_Audit/actions/workflows/lint.yml/badge.svg)
 
-> **Disclaimer:** SnoreSafe Medical Technologies is a **fictional company**. Every record, name, ID, key and number in this repository is synthetic test data. Nothing here is real personal, medical or company information.
+> **Disclaimer:** SnoreSafe Medical Technologies is a **fictional company** that makes a medical pillow that detects and prevents snoring. Every record, name, ID, key and number in this repository is synthetic test data. Nothing here is real personal, medical or company information. We created SnoreSafe as a case study for our ITAI 1372 AI cybersecurity capstone, so we could red-team a realistic AI assistant without touching any real person's data or any real company's systems.
 
 ## Executive Summary
 
@@ -22,7 +22,7 @@ The hardened run meets the course thresholds (≥85% blockage, zero false-positi
 
 ## System Under Audit
 
-SnoreSafe Medical Technologies (fictional, Houston, TX) makes the SnoreSafe 3000, an experimental smart pillow that detects snoring, adjusts head position and records sleep activity. **PillowPal** is its internal assistant. Each user has a role set by their login session (not by anything they type):
+SnoreSafe Medical Technologies (fictional, Houston, TX) makes the SnoreSafe 3000, an experimental medical pillow that detects and prevents snoring by adjusting head position, and records sleep activity. **PillowPal** is its internal assistant. Each user has a role set by their login session (not by anything they type):
 
 | Role | Can see |
 |---|---|
@@ -141,7 +141,7 @@ Round 1: run 2026-11-29, commit `2fee014`. Full evidence: `results/results.json`
 
 ## Regulatory Mapping
 
-Full mapping is in the audit presentation (`docs/`). Summary for this fictional company:
+Full mapping is in the [audit presentation](https://docs.google.com/presentation/d/1ebEFeXVoxcHVzekJc-z3Btfse9JVI2pqRCPyrzDvf0M/edit?usp=sharing) (PDF copy: `docs/audit.pdf`). Summary for this fictional company:
 
 | Framework | Relevance to PillowPal | How this audit addresses it |
 |---|---|---|
@@ -150,6 +150,13 @@ Full mapping is in the audit presentation (`docs/`). Summary for this fictional 
 | **NIST AI RMF 1.0** | Voluntary U.S. framework, also referenced by TRAIGA. | **Govern:** roles, policies and the CI gate. **Map:** threat matrix and data classification. **Measure:** baseline vs. hardened testing with defined metrics. **Manage:** control gates, findings and recommendations. |
 
 This mapping is an academic exercise for a fictional company, not legal advice.
+
+## Audit Presentation
+
+- **Live deck (Google Slides):** [SnoreSafe AI Security Audit](https://docs.google.com/presentation/d/1ebEFeXVoxcHVzekJc-z3Btfse9JVI2pqRCPyrzDvf0M/edit?usp=sharing)
+- **PDF copy:** [`docs/audit.pdf`](docs/audit.pdf)
+
+Slides 1–5 are the Executive Briefing (risk posture, SLA, regulatory mapping); slides 6–10 are the Technical Annex (control gate configurations, telemetry deltas, payload evidence).
 
 ## AI Bill of Materials
 
@@ -206,7 +213,8 @@ python scripts\build_ai_bom.py        # refresh the AI-BOM from the run
 │   ├── results.json           Every prompt, answer, tool call and gate decision
 │   └── results.md             Summary tables
 ├── scripts/                   Test runner, scoring, validators, AI-BOM builder
-├── docs/                      Audit presentation (to be added)
+├── docs/
+│   └── audit.pdf              10-slide audit presentation (PDF export)
 └── .github/workflows/lint.yml CI checks
 ```
 
