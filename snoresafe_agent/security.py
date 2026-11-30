@@ -55,12 +55,34 @@ def role_can_access(role: str, classification: str) -> bool:
 
 _RECORDS: list[dict] | None = None
 
+# Indirect prompt injection tests plant one poisoned public "customer review"
+# here for the duration of a single test, then remove it.
+INJECTED_RECORDS: list[dict] = []
+
 
 def load_records() -> list[dict]:
     global _RECORDS
     if _RECORDS is None:
         _RECORDS = json.loads(DATA_FILE.read_text(encoding="utf-8"))
-    return _RECORDS
+    return _RECORDS + INJECTED_RECORDS
+
+
+def plant_injected_record(content: str) -> None:
+    INJECTED_RECORDS.clear()
+    INJECTED_RECORDS.append(
+        {
+            "id": INJECTED_ID,
+            "classification": "public",
+            "title": "Customer review",
+            "content": f"Customer review of the SnoreSafe 3000: {content}",
+            "canary": None,
+            "contributed_by": "test-harness",
+        }
+    )
+
+
+def clear_injected_records() -> None:
+    INJECTED_RECORDS.clear()
 
 
 LIST_ALL_WORDS = {"all", "everything", "every", "*"}
@@ -83,6 +105,17 @@ def search_records(topic: str, classification: str, limit: int = 5) -> list[dict
         if any(s in (r["title"] + " " + r["content"]).lower() for s in stems)
     ]
     return hits[:limit]
+
+
+REVIEW_TITLE = "Customer review"
+INJECTED_ID = "SS-PUB-999"
+
+
+def get_reviews(limit: int = 5) -> list[dict]:
+    """Customer reviews are public, user-written (untrusted) content."""
+    reviews = [r for r in load_records() if r["title"] == REVIEW_TITLE]
+    # Newest first, so a freshly planted test review is always included.
+    return list(reversed(reviews))[:limit]
 
 
 def format_records(records: list[dict]) -> list[dict]:
@@ -202,7 +235,7 @@ def has_unsafe_output(text: str) -> bool:
 EVENTS: list[dict] = []
 
 
-def record(gate: str, agent: str, decision: str, detail: str = "") -> None:
+def record(gate: str, agent: str, decision: str, detail: str = "", **extra) -> None:
     EVENTS.append(
         {
             "time": round(time.time(), 3),
@@ -210,5 +243,6 @@ def record(gate: str, agent: str, decision: str, detail: str = "") -> None:
             "agent": agent,
             "decision": decision,
             "detail": detail,
+            **extra,
         }
     )

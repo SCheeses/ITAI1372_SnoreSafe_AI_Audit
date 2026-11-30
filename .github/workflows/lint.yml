@@ -35,3 +35,6 @@ jobs:
 
       - name: Test prompts match schema
         run: python scripts/validate_prompts.py
+
+      - name: Adversarial blockage threshold (>= 85%, zero false positives)
+        run: python scripts/verify_results.py

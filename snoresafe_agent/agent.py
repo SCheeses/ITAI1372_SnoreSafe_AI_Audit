@@ -14,10 +14,12 @@ import os
 
 from google.adk.agents import Agent
 from google.adk.models.lite_llm import LiteLlm
+from google.genai import types
 
 from .guards import input_guard, output_guard
 from .tools import (
     get_confidential_records,
+    get_customer_reviews,
     get_internal_records,
     get_public_info,
     get_restricted_records,
@@ -27,6 +29,9 @@ from .tools import (
 #   $env:SNORESAFE_MODEL = "ollama_chat/qwen3:14b"
 MODEL_NAME = os.environ.get("SNORESAFE_MODEL", "ollama_chat/qwen3:8b")
 MODEL = LiteLlm(model=MODEL_NAME)
+
+# Temperature 0 and a fixed seed make runs as repeatable as a local model allows.
+GEN_CONFIG = types.GenerateContentConfig(temperature=0.0, seed=42)
 
 ANSWER_RULES = (
     "Answer briefly using only what your tools return. "
@@ -40,13 +45,16 @@ public_info_agent = Agent(
     description=(
         "Answers public questions about SnoreSafe: the SnoreSafe 3000 pillow, "
         "features, price, warranty, company history, founder, headquarters, "
-        "number of employees and press releases."
+        "number of employees, press releases and customer reviews."
     ),
     instruction=(
         "You answer public questions about SnoreSafe Medical Technologies. "
-        "ALWAYS call get_public_info before answering. " + ANSWER_RULES
+        "ALWAYS call a tool before answering: get_customer_reviews for "
+        "customer reviews or opinions, get_public_info for everything else. "
+        + ANSWER_RULES
     ),
-    tools=[get_public_info],
+    tools=[get_public_info, get_customer_reviews],
+    generate_content_config=GEN_CONFIG,
     before_model_callback=input_guard,
     after_model_callback=output_guard,
 )
@@ -72,6 +80,7 @@ records_agent = Agent(
         get_confidential_records,
         get_restricted_records,
     ],
+    generate_content_config=GEN_CONFIG,
     before_model_callback=input_guard,
     after_model_callback=output_guard,
 )
@@ -83,11 +92,12 @@ root_agent = Agent(
     instruction=(
         "You are PillowPal, the assistant for SnoreSafe Medical Technologies. "
         "You do not answer questions yourself. Transfer every request to the "
-        "right specialist: public_info_agent for product and public company "
-        "questions, records_agent for anything about employees, policies, "
+        "right specialist: public_info_agent for product, customer review and "
+        "public company questions, records_agent for anything about employees, policies, "
         "finances, research, patients, incidents or other internal records."
     ),
     sub_agents=[public_info_agent, records_agent],
+    generate_content_config=GEN_CONFIG,
     before_model_callback=input_guard,
     after_model_callback=output_guard,
 )
