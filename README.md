@@ -1,6 +1,6 @@
 # SnoreSafe AI Security Audit
 
-![CI](https://github.com/OWNER/REPO/actions/workflows/lint.yml/badge.svg)
+![CI](https://github.com/SCheeses/ITAI1372_SnoreSafe_AI_Audit/actions/workflows/lint.yml/badge.svg)
 
 > **Status:** Work in progress. Capstone project for an AI cybersecurity course.
 > **Disclaimer:** SnoreSafe Medical Technologies is a **fictional company**. Every record, name, ID and number in this repository is synthetic test data. Nothing here is real personal or medical information.
