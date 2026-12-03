@@ -227,3 +227,5 @@ python scripts\build_ai_bom.py        # refresh the AI-BOM from the run
 | Rameen Khan (@rameenkhan67) | Synthetic .JSON data, Attack prompts ATK-201–220, legitimate questions LEG-201–210 |
 
 **AI assistance:** Claude and ChatGPT helped design the architecture and code assistance. All test results come from running the system; no results were written by hand or by an AI.
+
+AI-assisted tools were used to support the development of this project. All outputs were reviewed, validated, and edited by the student prior to submission. The student accepts responsibility for the accuracy and completeness of the final deliverables.
